@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added support for `snacks.nvim` as a picker option. Users can now set `picker.name = "snacks.nvim"` to use the modern snacks.nvim picker with fuzzy matching and 40+ built-in sources.
 - Added `opts.follow_img_func` option for customizing how to handle image paths.
 - Added better handling for undefined template fields, which will now be prompted for.
 
