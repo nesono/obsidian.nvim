@@ -27,7 +27,7 @@ describe("Picker registry", function()
       assert.equals("SnacksPicker()", tostring(picker))
     else
       -- Skip test if snacks not available
-      pending("snacks.nvim not installed")
+      pending "snacks.nvim not installed"
     end
   end)
 
