@@ -57,12 +57,12 @@ jobs:
 
         include:
           - os: ubuntu-latest
-            nvim_url: https://github.com/neovim/neovim/releases/download/nightly/nvim-linux64.tar.gz
+            nvim_url: https://github.com/neovim/neovim/releases/download/v0.10.2/nvim-linux64.tar.gz
             packages: luarocks ripgrep
             manager: sudo apt-get
 
           - os: windows-latest
-            nvim_url: https://github.com/neovim/neovim/releases/download/nightly/nvim-win64.zip
+            nvim_url: https://github.com/neovim/neovim/releases/download/v0.10.2/nvim-win64.zip
             task:
               name: Test
               run: |
