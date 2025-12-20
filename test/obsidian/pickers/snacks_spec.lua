@@ -1,6 +1,3 @@
-local abc = require "obsidian.abc"
-local Picker = require "obsidian.pickers.picker"
-
 describe("SnacksPicker", function()
   it("should load without errors", function()
     local ok, SnacksPicker = pcall(require, "obsidian.pickers._snacks")
