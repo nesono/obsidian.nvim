@@ -107,7 +107,7 @@ SnacksPicker.find_files = function(self, opts)
   local cmd_parts = self:_build_find_cmd()
 
   snacks.picker.pick(nil, {
-    title = opts.prompt_title or "Files",
+    prompt = opts.prompt_title or "Files",
     cwd = tostring(dir),
     format = "file",
     win = win_opts.keys and next(win_opts.keys) and { keys = win_opts.keys } or nil,
@@ -250,7 +250,6 @@ SnacksPicker.pick = function(self, values, opts)
   }, calling_bufnr)
 
   local picker_opts = {
-    items = items,
     prompt = opts.prompt_title or "Pick",
     format = function(item)
       return {
@@ -284,7 +283,7 @@ SnacksPicker.pick = function(self, values, opts)
     picker_opts.win.keys = win_opts.keys
   end
 
-  snacks.picker(picker_opts)
+  snacks.picker.pick(items, picker_opts)
 end
 
 return SnacksPicker
