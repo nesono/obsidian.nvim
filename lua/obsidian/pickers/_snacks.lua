@@ -1,3 +1,6 @@
+local snacks = require "snacks"
+local proc = require "snacks.picker.source.proc"
+
 local Path = require "obsidian.path"
 local abc = require "obsidian.abc"
 local log = require "obsidian.log"
@@ -87,12 +90,6 @@ end
 SnacksPicker.find_files = function(self, opts)
   opts = opts or {}
 
-  local ok, snacks = pcall(require, "snacks")
-  if not ok or not snacks.picker then
-    log.err "snacks.nvim picker not available"
-    return
-  end
-
   ---@type obsidian.Path
   local dir = opts.dir and Path.new(opts.dir) or self.client.dir
 
@@ -112,7 +109,7 @@ SnacksPicker.find_files = function(self, opts)
     format = "file",
     win = win_opts.keys and next(win_opts.keys) and { keys = win_opts.keys } or nil,
     finder = function(config, ctx)
-      return require("snacks.picker.source.proc").proc(
+      return proc.proc(
         ctx:opts {
           cmd = cmd_parts[1],
           args = vim.list_slice(cmd_parts, 2),
@@ -142,12 +139,6 @@ end
 SnacksPicker.grep = function(self, opts)
   opts = opts or {}
 
-  local ok, snacks = pcall(require, "snacks")
-  if not ok or not snacks.picker then
-    log.err "snacks.nvim picker not available"
-    return
-  end
-
   ---@type obsidian.Path
   local dir = opts.dir and Path.new(opts.dir) or self.client.dir
 
@@ -175,7 +166,7 @@ SnacksPicker.grep = function(self, opts)
         table.insert(args, search)
       end
 
-      return require("snacks.picker.source.proc").proc(
+      return proc.proc(
         ctx:opts {
           cmd = cmd_parts[1],
           args = args,
@@ -216,12 +207,6 @@ SnacksPicker.pick = function(self, values, opts)
   self.calling_bufnr = vim.api.nvim_get_current_buf()
 
   opts = opts or {}
-
-  local ok, snacks = pcall(require, "snacks")
-  if not ok or not snacks.picker then
-    log.err "snacks.nvim picker not available"
-    return
-  end
 
   local calling_bufnr = self.calling_bufnr
 
