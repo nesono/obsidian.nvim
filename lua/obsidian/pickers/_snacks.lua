@@ -107,7 +107,7 @@ SnacksPicker.find_files = function(self, opts)
   local cmd_parts = self:_build_find_cmd()
 
   snacks.picker.pick(nil, {
-    prompt = opts.prompt_title or "Files",
+    title = opts.prompt_title or "Files",
     cwd = tostring(dir),
     format = "file",
     win = win_opts.keys and next(win_opts.keys) and { keys = win_opts.keys } or nil,
@@ -162,8 +162,8 @@ SnacksPicker.grep = function(self, opts)
   local cmd_parts = self:_build_grep_cmd()
 
   local picker_opts = {
+    title = opts.prompt_title or "Grep",
     cwd = tostring(dir),
-    prompt = opts.prompt_title or "Grep",
     format = "file",
     live = true,
     win = win_opts.keys and next(win_opts.keys) and { keys = win_opts.keys } or nil,
@@ -251,7 +251,7 @@ SnacksPicker.pick = function(self, values, opts)
 
   local picker_opts = {
     items = items,
-    prompt = opts.prompt_title or "Pick",
+    title = opts.prompt_title or "Pick",
     confirm = function(picker, item)
       if not item then
         return
