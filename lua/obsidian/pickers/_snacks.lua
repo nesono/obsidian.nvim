@@ -104,7 +104,7 @@ SnacksPicker.find_files = function(self, opts)
   }, calling_bufnr)
 
   -- Build the custom find command
-  local cmd = table.concat(self:_build_find_cmd(), " ")
+  local cmd_parts = self:_build_find_cmd()
 
   snacks.picker.pick(nil, {
     prompt = opts.prompt_title or "Files",
@@ -112,13 +112,16 @@ SnacksPicker.find_files = function(self, opts)
     format = "file",
     win = win_opts.keys and next(win_opts.keys) and { keys = win_opts.keys } or nil,
     finder = function(config, ctx)
-      return require("snacks.picker.source.proc").proc({
-        config,
-        {
-          cmd = "sh",
-          args = { "-c", cmd },
+      return require("snacks.picker.source.proc").proc(
+        ctx:opts {
+          cmd = cmd_parts[1],
+          args = vim.list_slice(cmd_parts, 2),
+          transform = function(item)
+            item.file = item.text
+          end,
         },
-      }, ctx)
+        ctx
+      )
     end,
     confirm = function(picker, item)
       if not item then
@@ -156,7 +159,7 @@ SnacksPicker.grep = function(self, opts)
   }, calling_bufnr)
 
   -- Build the custom grep command
-  local cmd = table.concat(self:_build_grep_cmd(), " ")
+  local cmd_parts = self:_build_grep_cmd()
 
   local picker_opts = {
     cwd = tostring(dir),
@@ -165,17 +168,23 @@ SnacksPicker.grep = function(self, opts)
     live = true,
     win = win_opts.keys and next(win_opts.keys) and { keys = win_opts.keys } or nil,
     finder = function(config, ctx)
-      -- For live grep, append the search term to the command
+      -- For live grep, append the search term to the args
       local search = ctx.filter.search or ""
-      local full_cmd = cmd .. " " .. vim.fn.shellescape(search)
+      local args = vim.list_slice(cmd_parts, 2)
+      if search ~= "" then
+        table.insert(args, search)
+      end
 
-      return require("snacks.picker.source.proc").proc({
-        config,
-        {
-          cmd = "sh",
-          args = { "-c", full_cmd },
+      return require("snacks.picker.source.proc").proc(
+        ctx:opts {
+          cmd = cmd_parts[1],
+          args = args,
+          transform = function(item)
+            item.file = item.text
+          end,
         },
-      }, ctx)
+        ctx
+      )
     end,
     confirm = function(picker, item)
       if not item then
