@@ -213,8 +213,6 @@ end
 ---@param values string[]|obsidian.PickerEntry[]
 ---@param opts obsidian.PickerPickOpts|? Options.
 SnacksPicker.pick = function(self, values, opts)
-  log.warn(string.format("SnacksPicker.pick called with %d values", #values))
-
   self.calling_bufnr = vim.api.nvim_get_current_buf()
 
   opts = opts or {}
@@ -224,8 +222,6 @@ SnacksPicker.pick = function(self, values, opts)
     log.err "snacks.nvim picker not available"
     return
   end
-
-  log.warn "snacks.nvim picker is available"
 
   local calling_bufnr = self.calling_bufnr
 
@@ -253,17 +249,9 @@ SnacksPicker.pick = function(self, values, opts)
     selection_mappings = opts.selection_mappings,
   }, calling_bufnr)
 
-  -- Debug: log how many items we're trying to show
-  log.debug(string.format("Snacks picker showing %d items", #items))
-
   local picker_opts = {
     items = items,
     prompt = opts.prompt_title or "Pick",
-    format = function(item)
-      return {
-        { item.text or tostring(item.value) },
-      }
-    end,
     confirm = function(picker, item)
       if not item then
         return
