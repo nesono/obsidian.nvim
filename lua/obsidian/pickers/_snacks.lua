@@ -249,7 +249,11 @@ SnacksPicker.pick = function(self, values, opts)
     selection_mappings = opts.selection_mappings,
   }, calling_bufnr)
 
+  -- Debug: log how many items we're trying to show
+  log.debug(string.format("Snacks picker showing %d items", #items))
+
   local picker_opts = {
+    items = items,
     prompt = opts.prompt_title or "Pick",
     format = function(item)
       return {
@@ -283,7 +287,7 @@ SnacksPicker.pick = function(self, values, opts)
     picker_opts.win.keys = win_opts.keys
   end
 
-  snacks.picker.pick(items, picker_opts)
+  snacks.picker(picker_opts)
 end
 
 return SnacksPicker
