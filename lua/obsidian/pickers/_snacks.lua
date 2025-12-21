@@ -107,10 +107,9 @@ SnacksPicker.find_files = function(self, opts)
   local cmd = self:_build_find_cmd()
 
   snacks.picker.pick({
-    source = {
-      name = opts.prompt_title or "Files",
-      cmd = table.concat(cmd, " "),
-    },
+    name = opts.prompt_title or "Files",
+    cmd = table.concat(cmd, " "),
+  }, {
     cwd = tostring(dir),
     prompt = opts.prompt_title or "Files",
     format = "file",
@@ -153,11 +152,7 @@ SnacksPicker.grep = function(self, opts)
   -- Use custom grep command with snacks picker
   local cmd = self:_build_grep_cmd()
 
-  local picker_config = {
-    source = {
-      name = opts.prompt_title or "Grep",
-      cmd = table.concat(cmd, " "),
-    },
+  local picker_opts = {
     cwd = tostring(dir),
     prompt = opts.prompt_title or "Grep",
     format = "file",
@@ -180,10 +175,13 @@ SnacksPicker.grep = function(self, opts)
   }
 
   if opts.query and string.len(opts.query) > 0 then
-    picker_config.search = opts.query
+    picker_opts.search = opts.query
   end
 
-  snacks.picker.pick(picker_config)
+  snacks.picker.pick({
+    name = opts.prompt_title or "Grep",
+    cmd = table.concat(cmd, " "),
+  }, picker_opts)
 end
 
 ---@param values string[]|obsidian.PickerEntry[]
@@ -227,7 +225,6 @@ SnacksPicker.pick = function(self, values, opts)
 
   local picker_opts = {
     prompt = opts.prompt_title or "Pick",
-    items = items,
     confirm = function(picker, item)
       if not item then
         return
@@ -255,7 +252,7 @@ SnacksPicker.pick = function(self, values, opts)
     picker_opts.win.keys = win_opts.keys
   end
 
-  snacks.picker(picker_opts)
+  snacks.picker.pick(items, picker_opts)
 end
 
 return SnacksPicker
