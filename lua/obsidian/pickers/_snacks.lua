@@ -213,6 +213,8 @@ end
 ---@param values string[]|obsidian.PickerEntry[]
 ---@param opts obsidian.PickerPickOpts|? Options.
 SnacksPicker.pick = function(self, values, opts)
+  log.warn(string.format("SnacksPicker.pick called with %d values", #values))
+
   self.calling_bufnr = vim.api.nvim_get_current_buf()
 
   opts = opts or {}
@@ -222,6 +224,8 @@ SnacksPicker.pick = function(self, values, opts)
     log.err "snacks.nvim picker not available"
     return
   end
+
+  log.warn "snacks.nvim picker is available"
 
   local calling_bufnr = self.calling_bufnr
 
