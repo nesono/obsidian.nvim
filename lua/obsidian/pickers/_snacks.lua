@@ -103,11 +103,18 @@ SnacksPicker.find_files = function(self, opts)
     selection_mappings = opts.selection_mappings,
   }, calling_bufnr)
 
-  local picker_opts = {
-    source = "files",
+  -- Use custom command with snacks picker
+  local cmd = self:_build_find_cmd()
+
+  snacks.picker.pick({
+    source = {
+      name = opts.prompt_title or "Files",
+      cmd = table.concat(cmd, " "),
+    },
     cwd = tostring(dir),
-    cmd = table.concat(self:_build_find_cmd(), " "),
     prompt = opts.prompt_title or "Files",
+    format = "file",
+    win = win_opts.keys and next(win_opts.keys) and { keys = win_opts.keys } or nil,
     confirm = function(picker, item)
       if not item then
         return
@@ -120,15 +127,7 @@ SnacksPicker.find_files = function(self, opts)
         opts.callback(item.file)
       end
     end,
-  }
-
-  -- Merge custom keymaps into picker opts
-  if win_opts.keys and next(win_opts.keys) then
-    picker_opts.win = picker_opts.win or {}
-    picker_opts.win.keys = win_opts.keys
-  end
-
-  snacks.picker(picker_opts)
+  })
 end
 
 ---@param opts obsidian.PickerGrepOpts|? Options.
@@ -151,11 +150,18 @@ SnacksPicker.grep = function(self, opts)
     selection_mappings = opts.selection_mappings,
   }, calling_bufnr)
 
-  local picker_opts = {
-    source = "grep",
+  -- Use custom grep command with snacks picker
+  local cmd = self:_build_grep_cmd()
+
+  local picker_config = {
+    source = {
+      name = opts.prompt_title or "Grep",
+      cmd = table.concat(cmd, " "),
+    },
     cwd = tostring(dir),
-    cmd = table.concat(self:_build_grep_cmd(), " "),
     prompt = opts.prompt_title or "Grep",
+    format = "file",
+    win = win_opts.keys and next(win_opts.keys) and { keys = win_opts.keys } or nil,
     confirm = function(picker, item)
       if not item then
         return
@@ -174,16 +180,10 @@ SnacksPicker.grep = function(self, opts)
   }
 
   if opts.query and string.len(opts.query) > 0 then
-    picker_opts.search = opts.query
+    picker_config.search = opts.query
   end
 
-  -- Merge custom keymaps into picker opts
-  if win_opts.keys and next(win_opts.keys) then
-    picker_opts.win = picker_opts.win or {}
-    picker_opts.win.keys = win_opts.keys
-  end
-
-  snacks.picker(picker_opts)
+  snacks.picker.pick(picker_config)
 end
 
 ---@param values string[]|obsidian.PickerEntry[]
