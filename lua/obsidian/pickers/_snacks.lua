@@ -11,15 +11,6 @@ local SnacksPicker = abc.new_class({
   end,
 }, Picker)
 
----Convert obsidian keymap format to snacks format
----@param keymap string
----@return string
-local function format_keymap(keymap)
-  -- Snacks uses the same format as vim keymaps, so we can use it directly
-  -- But we need to handle some special cases
-  return keymap
-end
-
 ---Build win configuration with keymaps for snacks picker from obsidian mappings
 ---@param opts { query_mappings: obsidian.PickerMappingTable|?, selection_mappings: obsidian.PickerMappingTable|? }
 ---@param calling_bufnr integer
@@ -32,8 +23,7 @@ local function build_win_config(opts, calling_bufnr)
   -- Add query mappings (actions that use the query text)
   if opts.query_mappings then
     for key, mapping in pairs(opts.query_mappings) do
-      local formatted_key = format_keymap(key)
-      win_opts.keys[formatted_key] = function(picker)
+      win_opts.keys[key] = function(picker)
         -- Get the current query text from the picker
         local query = picker.input:get()
         vim.api.nvim_set_current_buf(calling_bufnr)
@@ -48,8 +38,7 @@ local function build_win_config(opts, calling_bufnr)
   -- Add selection mappings (actions that use selected items)
   if opts.selection_mappings then
     for key, mapping in pairs(opts.selection_mappings) do
-      local formatted_key = format_keymap(key)
-      win_opts.keys[formatted_key] = function(picker)
+      win_opts.keys[key] = function(picker)
         local current = picker.list:current()
         if not current then
           if mapping.fallback_to_query then
