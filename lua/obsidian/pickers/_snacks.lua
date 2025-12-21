@@ -103,17 +103,23 @@ SnacksPicker.find_files = function(self, opts)
     selection_mappings = opts.selection_mappings,
   }, calling_bufnr)
 
-  -- Use custom command with snacks picker
-  local cmd = self:_build_find_cmd()
+  -- Build the custom find command
+  local cmd = table.concat(self:_build_find_cmd(), " ")
 
-  snacks.picker.pick({
-    name = opts.prompt_title or "Files",
-    cmd = table.concat(cmd, " "),
-  }, {
-    cwd = tostring(dir),
+  snacks.picker.pick(nil, {
     prompt = opts.prompt_title or "Files",
+    cwd = tostring(dir),
     format = "file",
     win = win_opts.keys and next(win_opts.keys) and { keys = win_opts.keys } or nil,
+    finder = function(config, ctx)
+      return require("snacks.picker.source.proc").proc({
+        config,
+        {
+          cmd = "sh",
+          args = { "-c", cmd },
+        },
+      }, ctx)
+    end,
     confirm = function(picker, item)
       if not item then
         return
@@ -149,14 +155,28 @@ SnacksPicker.grep = function(self, opts)
     selection_mappings = opts.selection_mappings,
   }, calling_bufnr)
 
-  -- Use custom grep command with snacks picker
-  local cmd = self:_build_grep_cmd()
+  -- Build the custom grep command
+  local cmd = table.concat(self:_build_grep_cmd(), " ")
 
   local picker_opts = {
     cwd = tostring(dir),
     prompt = opts.prompt_title or "Grep",
     format = "file",
+    live = true,
     win = win_opts.keys and next(win_opts.keys) and { keys = win_opts.keys } or nil,
+    finder = function(config, ctx)
+      -- For live grep, append the search term to the command
+      local search = ctx.filter.search or ""
+      local full_cmd = cmd .. " " .. vim.fn.shellescape(search)
+
+      return require("snacks.picker.source.proc").proc({
+        config,
+        {
+          cmd = "sh",
+          args = { "-c", full_cmd },
+        },
+      }, ctx)
+    end,
     confirm = function(picker, item)
       if not item then
         return
@@ -178,10 +198,7 @@ SnacksPicker.grep = function(self, opts)
     picker_opts.search = opts.query
   end
 
-  snacks.picker.pick({
-    name = opts.prompt_title or "Grep",
-    cmd = table.concat(cmd, " "),
-  }, picker_opts)
+  snacks.picker.pick(nil, picker_opts)
 end
 
 ---@param values string[]|obsidian.PickerEntry[]
@@ -224,6 +241,7 @@ SnacksPicker.pick = function(self, values, opts)
   }, calling_bufnr)
 
   local picker_opts = {
+    items = items,
     prompt = opts.prompt_title or "Pick",
     confirm = function(picker, item)
       if not item then
@@ -252,7 +270,7 @@ SnacksPicker.pick = function(self, values, opts)
     picker_opts.win.keys = win_opts.keys
   end
 
-  snacks.picker.pick(items, picker_opts)
+  snacks.picker(picker_opts)
 end
 
 return SnacksPicker
